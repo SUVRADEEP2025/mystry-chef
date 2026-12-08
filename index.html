@@ -438,7 +438,7 @@
     <footer class="relative z-10 border-t border-white/[0.06] bg-obsidian/80 py-6 mt-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
             <p class="font-medium text-zinc-300">Mystry Chef — Culinary Alchemy AI</p>
-            <p>Powered by Gemini AI • Crafted for zero-waste late-night cooking</p>
+            <p>Powered by Gemini + free keyless AI • Crafted for zero-waste late-night cooking</p>
         </div>
     </footer>
 
@@ -540,7 +540,7 @@
             </div>
 
             <p class="text-xs text-zinc-400 leading-relaxed">
-                Hosting on GitHub Pages? Paste your free Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-amber-400 hover:underline">Google AI Studio</a>. It is saved <strong>only in your browser's localStorage</strong> and never sent anywhere else. Leave blank to use the default environment key.
+                No key is required — the site runs on a free, signup-free AI, so you can cook right away. Optionally paste a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-amber-400 hover:underline">Google AI Studio</a> to generate with Gemini on your own quota instead; it is saved <strong>only in your browser's localStorage</strong> and never sent anywhere else. Leave blank to use the free built-in AI.
             </p>
 
             <div class="space-y-2">
@@ -565,6 +565,17 @@
     </div>
 
     <script>
+        // --- BUILT-IN AI ---
+        // No key is needed: every visitor cooks through the free keyless AI below.
+        // Optionally paste a Gemini API key (https://aistudio.google.com/apikey) between
+        // the quotes and Gemini handles generation instead; a visitor's own key from the
+        // "API Key" button still takes priority over both.
+        const DEFAULT_GEMINI_API_KEY = "";
+
+        // Keyless, signup-free fallback used whenever no Gemini key is available.
+        const POLLINATIONS_ENDPOINT = "https://text.pollinations.ai/openai";
+        const POLLINATIONS_MODEL = "openai";
+
         // --- DATA & STATE ---
         const pantryStaples = [
             "Eggs", "Garlic", "Onion", "Rice", "Pasta", "Chicken", "Paneer",
@@ -706,7 +717,7 @@
                 showToast("Gemini API key saved to browser!", "success");
             } else {
                 localStorage.removeItem('mystry_chef_api_key');
-                showToast("Using default environment API key.", "info");
+                showToast("Using the free built-in AI — no key needed.", "info");
             }
             updateApiKeyStatusIndicator();
             closeApiKeyModal();
@@ -722,10 +733,11 @@
 
         function updateApiKeyStatusIndicator() {
             const dot = document.getElementById('api-key-status-dot');
-            const hasKey = Boolean(localStorage.getItem('mystry_chef_api_key'));
-            dot.className = hasKey 
-                ? "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" 
-                : "w-2 h-2 rounded-full bg-zinc-600";
+            const btn = document.getElementById('api-key-nav-btn');
+            const hasKey = Boolean(DEFAULT_GEMINI_API_KEY.trim() || localStorage.getItem('mystry_chef_api_key'));
+            // Cooking always works: a Gemini key is optional, the keyless AI needs no setup.
+            dot.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]";
+            if (btn) btn.title = hasKey ? "Gemini key active" : "Free AI active — add your own Gemini key";
         }
 
         document.getElementById('apikey-modal').addEventListener('click', (e) => {
@@ -880,7 +892,24 @@
             lucide.createIcons();
         }
 
-        // --- GEMINI API RECIPE GENERATION ---
+        // --- AI RECIPE GENERATION ---
+        // Gemini when a key exists, otherwise the free keyless AI. No visitor needs a key.
+        function buildRecipePrompt(prefLabels) {
+            return `
+                You are Mystry Chef, a creative culinary alchemist. Create 3 distinct, exciting recipes primarily using these available ingredients: ${selectedIngredients.join(', ')}.
+                ${prefLabels.length > 0 ? `Strictly follow these dietary/mood filters: ${prefLabels.join(', ')}.` : ''}
+                Assume basic staples (salt, pepper, oil, water) are owned. Mark "owned": true for user ingredients and basic staples, and "owned": false for any optional extra ingredients (keep extras minimal, 0-2 max).
+                For difficulty, use strictly one of: "Easy", "Medium", or "Chef".
+                Include a mysterious, evocative 1-sentence tagline and a clever "Chef's Secret" tip for each recipe.
+
+                Reply with ONLY a JSON array of 3 objects, no markdown fences and no commentary. Each object has exactly these keys:
+                id (short slug string), title (string), tagline (string), prepTime (e.g. "10 mins"), cookTime (e.g. "15 mins"),
+                totalTime (e.g. "25 mins"), difficulty (string), matchPercentage (integer 60-100),
+                tags (array of 3-5 short strings), ingredients (array of {"item": string, "owned": boolean}),
+                instructions (array of 5-8 step strings), chefsSecret (string).
+            `;
+        }
+
         async function generateRecipes() {
             if (selectedIngredients.length === 0) {
                 showToast("Add at least one ingredient to the Mystery Box first!", "error");
@@ -900,14 +929,66 @@
             resultsSection.classList.add('hidden');
 
             const prefLabels = selectedPreferences.map(id => dietaryFilters.find(p => p.id === id)?.label).filter(Boolean);
-            const prompt = `
-                You are Mystry Chef, a creative culinary alchemist. Create 3 distinct, exciting recipes primarily using these available ingredients: ${selectedIngredients.join(', ')}.
-                ${prefLabels.length > 0 ? `Strictly follow these dietary/mood filters: ${prefLabels.join(', ')}.` : ''}
-                Assume basic staples (salt, pepper, oil, water) are owned. Mark "owned": true for user ingredients and basic staples, and "owned": false for any optional extra ingredients (keep extras minimal, 0-2 max).
-                For difficulty, use strictly one of: "Easy", "Medium", or "Chef".
-                Include a mysterious, evocative 1-sentence tagline and a clever "Chef's Secret" tip for each recipe.
-            `;
+            const prompt = buildRecipePrompt(prefLabels);
 
+            // Priority: the visitor's own key, then the built-in Gemini key. With neither,
+            // the free keyless AI still cooks, so nobody has to sign in or paste a key.
+            const apiKey = (localStorage.getItem('mystry_chef_api_key') || DEFAULT_GEMINI_API_KEY || '').trim();
+
+            let recipes = null;
+            let failure = null;
+
+            if (apiKey) {
+                try {
+                    recipes = await generateWithGemini(apiKey, prompt);
+                } catch (err) {
+                    console.warn('[Mystry Chef] Gemini failed, trying the free AI:', err);
+                }
+            }
+
+            if (!recipes || recipes.length === 0) {
+                try {
+                    recipes = await generateWithPollinations(prompt);
+                } catch (err) {
+                    failure = err;
+                }
+            }
+
+            try {
+                if (!recipes || recipes.length === 0) throw failure || new Error("No recipes returned");
+
+                generatedRecipes = recipes.map((r, idx) => ({
+                    tags: [],
+                    ingredients: [],
+                    instructions: [],
+                    difficulty: "Easy",
+                    matchPercentage: 90,
+                    ...r,
+                    id: `${r.id || 'dish'}-${Date.now()}-${idx}`
+                }));
+
+                renderRecipesGrid(generatedRecipes, 'recipes-grid');
+                resultsSection.classList.remove('hidden');
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            } catch (err) {
+                console.error(err);
+                const busy = /402|429|rate|busy|limit/i.test(String(err && err.message));
+                showToast(
+                    busy
+                        ? "The free AI is catching its breath. Wait a minute, then unbox again."
+                        : "Failed to unbox recipes. Check your connection and try again.",
+                    "error"
+                );
+            } finally {
+                loading.classList.add('hidden');
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-5 h-5"></i><span>Unbox Recipes</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        async function generateWithGemini(apiKey, prompt) {
             const payload = {
                 contents: [{ parts: [{ text: prompt }] }],
                 generationConfig: {
@@ -946,39 +1027,72 @@
                 }
             };
 
-            // Use user's localStorage key if provided, otherwise empty string for environment runtime
-            const apiKey = localStorage.getItem('mystry_chef_api_key') || "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const data = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
 
-            try {
-                const data = await fetchWithBackoff(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error("Empty response from Gemini");
+            return parseRecipesJson(rawText);
+        }
 
-                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawText) throw new Error("Empty response from Gemini");
+        // Free, keyless, no-signup text model (CORS enabled, runs straight from the browser).
+        async function generateWithPollinations(prompt) {
+            const response = await fetch(POLLINATIONS_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: POLLINATIONS_MODEL,
+                    messages: [
+                        { role: 'system', content: 'You are Mystry Chef, a recipe generator. Reply only with valid JSON — no markdown fences, no commentary.' },
+                        { role: 'user', content: prompt }
+                    ]
+                })
+            });
 
-                const recipes = JSON.parse(rawText);
-                generatedRecipes = recipes.map((r, idx) => ({
-                    ...r,
-                    id: `${r.id || 'dish'}-${Date.now()}-${idx}`
-                }));
-
-                renderRecipesGrid(generatedRecipes, 'recipes-grid');
-                resultsSection.classList.remove('hidden');
-                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-            } catch (err) {
-                console.error(err);
-                showToast("Failed to unbox recipes. Check your connection or API Key.", "error");
-            } finally {
-                loading.classList.add('hidden');
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="sparkles" class="w-5 h-5"></i><span>Unbox Recipes</span>`;
-                lucide.createIcons();
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}${response.status === 402 ? ' (free daily limit reached)' : ''}`);
             }
+
+            const data = await response.json();
+            const rawText = data?.choices?.[0]?.message?.content;
+            if (!rawText) throw new Error("Empty response from the free AI");
+            return parseRecipesJson(rawText);
+        }
+
+        // Accepts plain JSON, fenced JSON, or JSON wrapped in chatter.
+        function parseRecipesJson(rawText) {
+            let text = String(rawText).trim().replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+            const start = text.search(/[\[{]/);
+            if (start === -1) throw new Error("AI returned no JSON");
+            text = text.slice(start);
+
+            let depth = 0, inString = false, escaped = false, end = -1;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (inString) {
+                    if (escaped) escaped = false;
+                    else if (ch === '\\') escaped = true;
+                    else if (ch === '"') inString = false;
+                    continue;
+                }
+                if (ch === '"') inString = true;
+                else if (ch === '[' || ch === '{') depth++;
+                else if (ch === ']' || ch === '}') {
+                    depth--;
+                    if (depth === 0) { end = i + 1; break; }
+                }
+            }
+            if (end === -1) throw new Error("AI returned cut-off JSON");
+
+            const parsed = JSON.parse(text.slice(0, end));
+            const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.recipes) ? parsed.recipes : [parsed]);
+            const recipes = list.filter(r => r && typeof r === 'object' && r.title);
+            if (recipes.length === 0) throw new Error("AI returned no recipes");
+            return recipes;
         }
 
         async function fetchWithBackoff(url, options, maxRetries = 3) {
