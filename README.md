@@ -6,7 +6,7 @@
 [![Live Demo](https://img.shields.io/badge/🌐_Open-mystry--chef-FF6B6B?style=for-the-badge)](your-live-link-here)
 [![Made With](https://img.shields.io/badge/Built_With-Pure_Hunger_&_AI-4ECDC4?style=for-the-badge)](#)
 [![Vibe Check](https://img.shields.io/badge/Vibe_Check-Immaculate_✨-A855F7?style=for-the-badge)](#)
-[![Status](https://img.shields.io/badge/Status-Let_Him_Cook_🔥-F59E0B?style=for-the-badge)](#)
+[![Status](https://img.shields.io/badge/Updates-Devs_Are_Sleeping_😴-F59E0B?style=for-the-badge)](#)
 
 *Stop staring at your fridge like it owes you money. It’s literally just a cold box.* 🧊
 
@@ -66,17 +66,18 @@
 
 ---
 
-### 🔮 Future Menu Updates (Roadmap)
+### 🛑 Update Policy (Golden Rule of Coding)
 
-- [ ] 🥗 Dietary filters *(Vegan, Keto, "I'm allergic to effort")*
-- [ ] ⏱️ Cooking time flex *(Under 10 mins vs. Sunday meal prep)*
-- [ ] 📸 Snap a pic of your fridge and let AI scan the chaos
+> *"If it ain't broke, don't touch the code."* 📜
+
+Let’s be 100% transparent here: **this website is officially in its retired era.** 🛋️  
+The site works, the recipes cook, and nothing is on fire—so the owner is way too lazy to push any new updates and risk breaking the whole codebase. Enjoy the current version as is, because the dev has clocked out to go eat. 😴🍕
 
 ---
 
 ### 👨‍💻 The Head Chef
 
-Crafted with clean code, 2 AM energy, and extreme hunger by **Suvradeep Basak**. 👨‍🍳💻
+Crafted with clean code, 2 AM energy, and extreme laziness to maintain by **Suvradeep Basak**. 👨‍🍳💻
 
 ---
 
@@ -84,7 +85,7 @@ Crafted with clean code, 2 AM energy, and extreme hunger by **Suvradeep Basak**.
 
 ### ⭐ Did the food hit?
 If **mystry-chef** saved you from eating dry cereal out of the box tonight, **drop a ⭐ on the repo!**  
-*It feeds the developer's ego, boosts the serotonin, and keeps the kitchen open.* 🫶🔥
+*It feeds the developer's ego, boosts the serotonin, and requires zero effort on my part.* 🫶🔥
 
 **Close the fridge door. You're letting the cold air out.** 🚪💨
 
