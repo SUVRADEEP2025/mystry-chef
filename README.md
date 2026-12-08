@@ -47,7 +47,7 @@ Because ordering food for the 17th time this week is getting a little embarrassi
 - **HTML5** — The skeleton.
 - **CSS3** — The drip.
 - **JavaScript** — The brain cells.
-- **Google Gemini API** — The actual chef. 😭
+- **AI** — The actual chef. 😭
 
 No React. No 73 npm packages. No framework dependency crisis.
 
@@ -73,9 +73,6 @@ A quick reminder:
 
 **Your recipes can be public. Your API key absolutely cannot.** 🔐
 
-## 📸 The Kitchen Experience
-
-*Coming soon: Add a screenshot or GIF of mystry-chef here.*
 
 ## 📜 License
 
