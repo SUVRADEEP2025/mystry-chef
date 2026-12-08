@@ -61,7 +61,7 @@ The site talks to a **free, keyless AI** out of the box, so any visitor on any d
 - **HTML5** — The skeleton.
 - **CSS3** — The drip.
 - **JavaScript** — The brain cells.
-- **Keyless AI (Pollinations)** — The actual chef, free and signup-free. 😭
+- **AI (Pollinations, keyless)** — The actual chef, free and signup-free. 😭
 - **Google Gemini API** — Optional upgrade, used only when a key is present.
 
 No React. No 73 npm packages. No framework dependency crisis.
@@ -111,10 +111,6 @@ Want your own quota, better model, no per-IP sharing? Paste a Gemini key from [G
 | "The free AI is catching its breath" | The free tier is rate-limited (shared per IP). Wait a minute, then unbox again — or paste your own Gemini key. |
 | "Failed to unbox recipes" | Check the connection and the browser console; the free AI endpoint may be briefly unreachable — retry. |
 | Your saved recipes vanished | They live in `localStorage` of that browser/profile. Clearing site data wipes the Vault. |
-
-## 📸 The Kitchen Experience
-
-*Coming soon: Add a screenshot or GIF of mystry-chef here.*
 
 ## 📜 License
 
